@@ -2618,7 +2618,7 @@ const T={url:ls.get('dsl_url')||'',key:ls.get('dsl_key')||'',labs:[],lab:ls.get(
 const NM={lam:['파장 λ','nm',0],d:['슬릿 간격 d','mm',3],L:['거리 L','cm',1]};
 $('gsUrl').value=T.url;$('gsKey').value=T.key;$('gsCode').textContent=GS_CODE;
 const HOSTED=/^https?:$/.test(location.protocol);
-function defApp(){try{return HOSTED?new URL('../double-slit/',location.href).href:''}catch(e){return ''}}
+function defApp(){return 'https://sanchucksatgat.github.io/doubleslit/'}
 /* ---------- experiment apps ---------- */
 const BUILTIN={id:'double-slit',name:'이중슬릿 무늬 측정기'};
 function lsJ(k,d){try{return JSON.parse(ls.get(k)||'')||d}catch(e){return d}}
