@@ -42,7 +42,7 @@ input,select,textarea{font:inherit;font-size:16px;min-height:44px;padding:6px 10
 </style>
 <header>
   <h1>실험 공유 게시판 — 교사용</h1>
-  <p class="mut">학생들이 실험 앱에서 '선생님께 보내기'로 보낸 결과를 내 구글 시트에 모아 보고, 반 전체를 비교하고, 점수와 피드백을 남겨요. 지금은 이중슬릿 무늬 측정 앱과 연결되어 있어요.</p>
+  <p class="mut">학생들이 실험 앱에서 '선생님께 보내기'로 보낸 결과를 내 구글 시트에 모아 보고, 반 전체를 비교하고, 점수와 피드백을 남겨요. 이중슬릿 무늬 측정, 빗면 가속운동 분석, 무선 충전 실험 앱이 기본으로 들어 있어요.</p>
 </header>
 <nav class="tabs" role="tablist">
   <button role="tab" data-t="res" aria-selected="true">결과</button>
@@ -224,11 +224,11 @@ pre{background:#0b0f12;border-radius:10px;padding:10px;max-height:240px;overflow
   <div class="card">
     <b>자주 묻는 질문</b>
     <p class="small" style="margin:8px 0 0"><b>돈이 드나요?</b> 구글 시트와 Apps Script는 일반 구글 계정으로 무료로 쓸 수 있어요. 다만 구글이 계정마다 한 번에 동시에 처리하는 요청 수 같은 사용 한도를 두고 있어요. 한 반이 수업 중에 보내는 정도는 걱정하지 않아도 돼요.</p>
-    <p class="small" style="margin:8px 0 0"><b>학생 개인정보는?</b> 학생 이름 대신 팀 이름(예: 3모둠)을 쓰게 안내해 주세요. 앱이 보내는 것은 팀 이름, 측정값, 무늬 부분 사진 조각뿐이에요.</p>
+    <p class="small" style="margin:8px 0 0"><b>학생 개인정보는?</b> 학생 이름 대신 팀 이름(예: 3모둠)을 쓰게 안내해 주세요. 앱이 보내는 것은 팀 이름, 측정값, 학생이 쓴 관찰, 실험 사진(무늬 조각, 빗면 스트로보 사진, LED 사진)이에요. 사진에 얼굴이 함께 찍히지 않게 안내해 주세요.</p>
     <p class="small" style="margin:8px 0 0"><b>교사 키를 잃어버렸어요.</b> 시트의 '설정' 탭에 있어요. 키가 새어 나갔다면 Apps Script 편집기에서 <b>resetKey</b>를 실행하면 새 키가 만들어져요.</p>
     <p class="small" style="margin:8px 0 0"><b>학생이 '연결하지 못했어요'라고 해요.</b> 학교 와이파이가 구글 스크립트 주소를 막는 경우가 있어요. 학생 앱은 보내지 못한 결과를 휴대폰에 보관해 두니, 연결되는 곳에서 '보내지 못한 결과 다시 보내기'를 누르면 돼요.</p>
     <p class="small" style="margin:8px 0 0"><b>지운 실험실의 결과는?</b> 실험실을 지워도 이미 받은 결과는 시트의 '제출' 탭에 그대로 남아요.</p>
-    <p class="small" style="margin:8px 0 0"><b>다른 실험도 쓸 수 있나요?</b> 게시판(시트·실험실·제출·점수)은 실험과 상관없이 같은 방식으로 동작해요. 지금 연결된 실험 앱은 이중슬릿 무늬 측정기이고, 다른 실험 앱은 차례로 더해 갈 예정이에요.</p>
+    <p class="small" style="margin:8px 0 0"><b>다른 실험도 쓸 수 있나요?</b> 게시판(시트·실험실·제출·점수)은 실험과 상관없이 같은 방식으로 동작해요. 지금은 이중슬릿 무늬 측정기, 빗면에서 가속운동 동영상 분석, 무선 충전 원리와 전자기 유도가 들어 있고, 다른 실험 앱은 <b>실험실</b> 탭의 '실험 앱 목록'에서 더할 수 있어요.</p>
   </div>
 </section>
 
@@ -2626,12 +2626,14 @@ $('gsUrl').value=T.url;$('gsKey').value=T.key;$('gsCode').textContent=GS_CODE;
 const HOSTED=/^https?:$/.test(location.protocol);
 function defApp(){return 'https://sanchucksatgat.github.io/doubleslit/'}
 /* ---------- experiment apps ---------- */
-const BUILTIN={id:'double-slit',name:'이중슬릿 무늬 측정기'};
+/* 기본 실험: 목록에서 뺄 수 없고, 주소를 고쳐도 '기본 주소로' 되돌릴 수 있어요. key = 고친 주소를 저장하는 이름 */
+const BUILTINS=[{id:'double-slit',name:'이중슬릿 무늬 측정기',key:'dsl_app',url:defApp()},
+  {id:'incline',name:'빗면에서 가속운동 동영상 분석',key:'dsl_app_incline',url:'https://sanchucksatgat.github.io/incline-lab/'}];
 function lsJ(k,d){try{return JSON.parse(ls.get(k)||'')||d}catch(e){return d}}
 function okUrl(u){try{const x=new URL(u);return /^https?:$/.test(x.protocol)}catch(e){return false}}
 const WIRELESS={name:'무선 충전 원리와 전자기 유도',url:'https://sanchucksatgat.github.io/microbit-induction/'};
 if(!ls.get('dsl_seed_w2')){const L=lsJ('dsl_apps',[]).filter(a=>!(a&&a.url==='https://sanchucksatgat.github.io/wireless/'));if(!L.some(a=>a&&a.url===WIRELESS.url))L.push(WIRELESS);ls.set('dsl_apps',JSON.stringify(L));ls.set('dsl_seed_w2','1')}
-function apps(){const o=[{id:BUILTIN.id,name:BUILTIN.name,url:ls.get('dsl_app')||defApp(),builtin:true}];
+function apps(){const o=BUILTINS.map(b=>({id:b.id,name:b.name,url:ls.get(b.key)||b.url,builtin:true,key:b.key}));
   for(const a of lsJ('dsl_apps',[]))if(a&&okUrl(a.url)&&!o.some(b=>b.url===a.url))o.push({id:a.url,name:a.name||a.url,url:a.url});
   for(const l of T.labs)if(l.app&&okUrl(l.app)&&!o.some(b=>b.url===l.app))o.push({id:l.app,name:l.appName||l.app,url:l.app,fromSheet:true});
   return o}
@@ -2640,9 +2642,9 @@ function appOpts(sel){return apps().map(a=>`<option value="${esc(a.url)}"${a.url
 function drawApps(){const A=apps();$('newApp').innerHTML=appOpts($('newApp').value||A[0].url);
   $('appList').innerHTML=A.map((a,i)=>`<div class="row" data-i="${i}"><b style="flex:0 0 11em">${esc(a.name)}</b><input class="appUrlIn" value="${esc(a.url)}" style="flex:1"${a.fromSheet?' disabled':''} aria-label="${esc(a.name)} 주소">${a.builtin?'<button class="appReset">기본 주소로</button>':a.fromSheet?'<span class="small mut">시트에 저장된 앱</span>':'<button class="appDel">빼기</button>'}</div>`).join('')}
 $('appList').addEventListener('change',e=>{const r=e.target.closest('[data-i]');if(!r||!e.target.classList.contains('appUrlIn'))return;const a=apps()[+r.dataset.i],v=e.target.value.trim();
-  if(!okUrl(v)){e.target.value=a.url;return}if(a.builtin)ls.set('dsl_app',v);else{const L=lsJ('dsl_apps',[]),k=L.findIndex(x=>x.url===a.url);if(k>=0){L[k].url=v;ls.set('dsl_apps',JSON.stringify(L))}}drawApps();drawLab()});
+  if(!okUrl(v)){e.target.value=a.url;return}if(a.builtin)ls.set(a.key,v);else{const L=lsJ('dsl_apps',[]),k=L.findIndex(x=>x.url===a.url);if(k>=0){L[k].url=v;ls.set('dsl_apps',JSON.stringify(L))}}drawApps();drawLab()});
 $('appList').addEventListener('click',e=>{const r=e.target.closest('[data-i]');if(!r)return;const a=apps()[+r.dataset.i];
-  if(e.target.classList.contains('appReset')){ls.set('dsl_app','');drawApps();drawLab()}
+  if(e.target.classList.contains('appReset')){ls.set(a.key,'');drawApps();drawLab()}
   if(e.target.classList.contains('appDel')){ls.set('dsl_apps',JSON.stringify(lsJ('dsl_apps',[]).filter(x=>x.url!==a.url)));drawApps();drawLab()}});
 $('addApp').addEventListener('click',()=>{const n=$('addAppName').value.trim(),u=$('addAppUrl').value.trim();if(!n||!okUrl(u)){$('addAppUrl').focus();return}
   const L=lsJ('dsl_apps',[]);if(!L.some(x=>x.url===u))L.push({name:n,url:u});ls.set('dsl_apps',JSON.stringify(L));$('addAppName').value='';$('addAppUrl').value='';drawApps();$('newApp').value=u});
